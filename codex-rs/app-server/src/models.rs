@@ -3,22 +3,65 @@ use std::sync::Arc;
 use codex_app_server_protocol::Model;
 use codex_app_server_protocol::ModelUpgradeInfo;
 use codex_app_server_protocol::ReasoningEffortOption;
+use codex_core::AuthManager;
 use codex_core::ThreadManager;
+use codex_core::config::Config;
+use codex_models_manager::collaboration_mode_presets::CollaborationModesConfig;
+use codex_models_manager::manager::ModelsManager;
 use codex_models_manager::manager::RefreshStrategy;
 use codex_protocol::openai_models::ModelPreset;
 use codex_protocol::openai_models::ReasoningEffortPreset;
 
 pub async fn supported_models(
     thread_manager: Arc<ThreadManager>,
+    auth_manager: Arc<AuthManager>,
+    config: Arc<Config>,
     include_hidden: bool,
 ) -> Vec<Model> {
-    thread_manager
+    let mut models: Vec<Model> = if config.model_catalog.is_some() {
+        ModelsManager::new(
+            config.codex_home.clone(),
+            auth_manager,
+            None,
+            CollaborationModesConfig::default(),
+        )
         .list_models(RefreshStrategy::OnlineIfUncached)
         .await
-        .into_iter()
-        .filter(|preset| include_hidden || preset.show_in_picker)
-        .map(model_from_preset)
-        .collect()
+    } else {
+        thread_manager
+            .list_models(RefreshStrategy::OnlineIfUncached)
+            .await
+    }
+    .into_iter()
+    .filter(|preset| include_hidden || preset.show_in_picker)
+    .map(model_from_preset)
+    .collect();
+
+    if let Some(model_catalog) = config.model_catalog.as_ref() {
+        let mut catalog_models = model_catalog.models.clone();
+        catalog_models.sort_by(|a, b| a.priority.cmp(&b.priority));
+
+        for preset in catalog_models.into_iter().map(ModelPreset::from) {
+            let model = model_from_preset(preset);
+            if let Some(existing_idx) = models.iter().position(|existing| existing.id == model.id) {
+                let mut replacement = model;
+                replacement.is_default |= models[existing_idx].is_default;
+                models[existing_idx] = replacement;
+            } else {
+                models.push(model);
+            }
+        }
+    }
+
+    if !models.iter().any(|model| model.is_default) {
+        if let Some(default_model) = models.iter_mut().find(|model| !model.hidden) {
+            default_model.is_default = true;
+        } else if let Some(default_model) = models.first_mut() {
+            default_model.is_default = true;
+        }
+    }
+
+    models
 }
 
 fn model_from_preset(preset: ModelPreset) -> Model {

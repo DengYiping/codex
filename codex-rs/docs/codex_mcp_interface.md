@@ -62,6 +62,7 @@ Fetch the catalog of models available in the current Codex build with `model/lis
 
 - `limit` - number of models to return (defaults to a server-selected value)
 - `cursor` - opaque string from the previous response's `nextCursor`
+- configured `model_catalog_json` entries are also returned so clients can expose custom models alongside the default catalog
 
 Each response yields:
 
