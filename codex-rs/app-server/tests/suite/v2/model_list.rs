@@ -306,7 +306,9 @@ async fn list_models_includes_custom_catalog_models_alongside_default_models() -
 
     let mut expected_models = expected_visible_models();
     let custom_preset = ModelPreset::from(custom_model);
-    expected_models.push(model_from_runtime_preset(&custom_preset));
+    let mut custom_model = model_from_runtime_preset(&custom_preset);
+    custom_model.hidden = false;
+    expected_models.push(custom_model);
 
     assert_eq!(items, expected_models);
     assert!(next_cursor.is_none());

@@ -42,7 +42,8 @@ pub async fn supported_models(
         catalog_models.sort_by(|a, b| a.priority.cmp(&b.priority));
 
         for preset in catalog_models.into_iter().map(ModelPreset::from) {
-            let model = model_from_preset(preset);
+            let mut model = model_from_preset(preset);
+            model.hidden = false;
             if let Some(existing_idx) = models.iter().position(|existing| existing.id == model.id) {
                 let mut replacement = model;
                 replacement.is_default |= models[existing_idx].is_default;
