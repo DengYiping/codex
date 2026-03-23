@@ -587,6 +587,9 @@
         "plan_mode_reasoning_effort": {
           "$ref": "#/definitions/ReasoningEffort"
         },
+        "responses_transport": {
+          "$ref": "#/definitions/ResponsesTransportMode"
+        },
         "sandbox_mode": {
           "$ref": "#/definitions/SandboxMode"
         },
@@ -1519,6 +1522,13 @@
           "type": "string"
         }
       ]
+    },
+    "ResponsesTransportMode": {
+      "enum": [
+        "auto",
+        "http"
+      ],
+      "type": "string"
     },
     "SandboxMode": {
       "enum": [
@@ -2530,6 +2540,14 @@
       ],
       "default": null,
       "description": "Experimental / do not use. Realtime websocket session selection. `version` controls v1/v2 and `type` controls conversational/transcription."
+    },
+    "responses_transport": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ResponsesTransportMode"
+        }
+      ],
+      "description": "Preferred transport for Responses API requests."
     },
     "review_model": {
       "description": "Review model override used by the `/review` feature.",

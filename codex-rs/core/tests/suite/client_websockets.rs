@@ -1757,6 +1757,7 @@ async fn websocket_harness_with_provider_options(
         /*auth_manager*/ None,
         conversation_id,
         provider.clone(),
+        codex_core::config::ResponsesTransportMode::Auto,
         SessionSource::Exec,
         config.model_verbosity,
         /*enable_request_compression*/ false,

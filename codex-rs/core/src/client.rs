@@ -96,6 +96,7 @@ use tracing::warn;
 use crate::client_common::Prompt;
 use crate::client_common::ResponseEvent;
 use crate::client_common::ResponseStream;
+use crate::config::ResponsesTransportMode;
 use crate::flags::CODEX_RS_SSE_FIXTURE;
 use crate::util::emit_feedback_auth_recovery_tags;
 use codex_api::api_bridge::CoreAuthProvider;
@@ -264,6 +265,7 @@ impl ModelClient {
         auth_manager: Option<Arc<AuthManager>>,
         conversation_id: ThreadId,
         provider: ModelProviderInfo,
+        responses_transport: ResponsesTransportMode,
         session_source: SessionSource,
         model_verbosity: Option<VerbosityConfig>,
         enable_request_compression: bool,
@@ -287,7 +289,10 @@ impl ModelClient {
                 enable_request_compression,
                 include_timing_metrics,
                 beta_features_header,
-                disable_websockets: AtomicBool::new(false),
+                disable_websockets: AtomicBool::new(matches!(
+                    responses_transport,
+                    ResponsesTransportMode::Http
+                )),
                 cached_websocket_session: StdMutex::new(WebsocketSession::default()),
             }),
         }

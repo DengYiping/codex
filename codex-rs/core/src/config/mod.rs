@@ -104,6 +104,7 @@ pub mod service;
 pub use codex_config::Constrained;
 pub use codex_config::ConstraintError;
 pub use codex_config::ConstraintResult;
+pub use codex_config::types::ResponsesTransportMode;
 pub use codex_network_proxy::NetworkProxyAuditMetadata;
 pub use codex_sandboxing::system_bwrap_warning;
 pub use managed_features::ManagedFeatures;
@@ -506,6 +507,9 @@ pub struct Config {
 
     /// Explicit or feature-derived web search mode.
     pub web_search_mode: Constrained<WebSearchMode>,
+
+    /// Preferred transport for Responses API requests.
+    pub responses_transport: ResponsesTransportMode,
 
     /// Additional parameters for the web search tool when it is enabled.
     pub web_search_config: Option<WebSearchConfig>,
@@ -1132,6 +1136,16 @@ fn resolve_tool_suggest_config(config_toml: &ConfigToml) -> ToolSuggestConfig {
     ToolSuggestConfig { discoverables }
 }
 
+fn resolve_responses_transport(
+    config_toml: &ConfigToml,
+    profile: &ConfigProfile,
+) -> ResponsesTransportMode {
+    profile
+        .responses_transport
+        .or(config_toml.responses_transport)
+        .unwrap_or_default()
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum PermissionConfigSyntax {
     Legacy,
@@ -1606,6 +1620,7 @@ impl Config {
         }
         let web_search_mode = resolve_web_search_mode(&cfg, &config_profile, &features)
             .unwrap_or(WebSearchMode::Cached);
+        let responses_transport = resolve_responses_transport(&cfg, &config_profile);
         let web_search_config = resolve_web_search_config(&cfg, &config_profile);
 
         let agent_roles =
@@ -2037,6 +2052,7 @@ impl Config {
             forced_login_method,
             include_apply_patch_tool: include_apply_patch_tool_flag,
             web_search_mode: constrained_web_search_mode.value,
+            responses_transport,
             web_search_config,
             use_experimental_unified_exec_tool,
             background_terminal_max_timeout,

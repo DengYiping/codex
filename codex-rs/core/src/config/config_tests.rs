@@ -1574,6 +1574,53 @@ fn web_search_mode_disabled_overrides_legacy_request() {
 }
 
 #[test]
+fn responses_transport_defaults_to_auto_if_unset() {
+    let cfg = ConfigToml::default();
+    let profile = ConfigProfile::default();
+
+    assert_eq!(
+        resolve_responses_transport(&cfg, &profile),
+        ResponsesTransportMode::Auto
+    );
+}
+
+#[test]
+fn responses_transport_prefers_profile_over_base() {
+    let cfg = ConfigToml {
+        responses_transport: Some(ResponsesTransportMode::Auto),
+        ..Default::default()
+    };
+    let profile = ConfigProfile {
+        responses_transport: Some(ResponsesTransportMode::Http),
+        ..Default::default()
+    };
+
+    assert_eq!(
+        resolve_responses_transport(&cfg, &profile),
+        ResponsesTransportMode::Http
+    );
+}
+
+#[test]
+fn config_loads_responses_transport_from_toml() -> std::io::Result<()> {
+    let codex_home = TempDir::new()?;
+    let cfg = ConfigToml {
+        responses_transport: Some(ResponsesTransportMode::Http),
+        ..Default::default()
+    };
+
+    let config = Config::load_from_base_config_with_overrides(
+        cfg,
+        ConfigOverrides::default(),
+        codex_home.path().to_path_buf(),
+    )?;
+
+    assert_eq!(config.responses_transport, ResponsesTransportMode::Http);
+
+    Ok(())
+}
+
+#[test]
 fn web_search_mode_for_turn_uses_preference_for_read_only() {
     let web_search_mode = Constrained::allow_any(WebSearchMode::Cached);
     let mode =
@@ -4516,6 +4563,7 @@ fn test_precedence_fixture_with_o3_profile() -> std::io::Result<()> {
             forced_login_method: None,
             include_apply_patch_tool: false,
             web_search_mode: Constrained::allow_any(WebSearchMode::Cached),
+            responses_transport: ResponsesTransportMode::Auto,
             web_search_config: None,
             use_experimental_unified_exec_tool: !cfg!(windows),
             background_terminal_max_timeout: DEFAULT_MAX_BACKGROUND_TERMINAL_TIMEOUT_MS,
@@ -4661,6 +4709,7 @@ fn test_precedence_fixture_with_gpt3_profile() -> std::io::Result<()> {
         forced_login_method: None,
         include_apply_patch_tool: false,
         web_search_mode: Constrained::allow_any(WebSearchMode::Cached),
+        responses_transport: ResponsesTransportMode::Auto,
         web_search_config: None,
         use_experimental_unified_exec_tool: !cfg!(windows),
         background_terminal_max_timeout: DEFAULT_MAX_BACKGROUND_TERMINAL_TIMEOUT_MS,
@@ -4804,6 +4853,7 @@ fn test_precedence_fixture_with_zdr_profile() -> std::io::Result<()> {
         forced_login_method: None,
         include_apply_patch_tool: false,
         web_search_mode: Constrained::allow_any(WebSearchMode::Cached),
+        responses_transport: ResponsesTransportMode::Auto,
         web_search_config: None,
         use_experimental_unified_exec_tool: !cfg!(windows),
         background_terminal_max_timeout: DEFAULT_MAX_BACKGROUND_TERMINAL_TIMEOUT_MS,
@@ -4933,6 +4983,7 @@ fn test_precedence_fixture_with_gpt5_profile() -> std::io::Result<()> {
         forced_login_method: None,
         include_apply_patch_tool: false,
         web_search_mode: Constrained::allow_any(WebSearchMode::Cached),
+        responses_transport: ResponsesTransportMode::Auto,
         web_search_config: None,
         use_experimental_unified_exec_tool: !cfg!(windows),
         background_terminal_max_timeout: DEFAULT_MAX_BACKGROUND_TERMINAL_TIMEOUT_MS,

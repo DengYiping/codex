@@ -101,6 +101,14 @@ pub enum UriBasedFileOpener {
     None,
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ResponsesTransportMode {
+    #[default]
+    Auto,
+    Http,
+}
+
 impl UriBasedFileOpener {
     pub fn get_scheme(&self) -> Option<&str> {
         match self {

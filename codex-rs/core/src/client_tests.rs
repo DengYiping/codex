@@ -6,9 +6,12 @@ use super::X_CODEX_PARENT_THREAD_ID_HEADER;
 use super::X_CODEX_TURN_METADATA_HEADER;
 use super::X_CODEX_WINDOW_ID_HEADER;
 use super::X_OPENAI_SUBAGENT_HEADER;
+use crate::config::ResponsesTransportMode;
 use codex_api::api_bridge::CoreAuthProvider;
 use codex_app_server_protocol::AuthMode;
+use codex_model_provider_info::OPENAI_PROVIDER_ID;
 use codex_model_provider_info::WireApi;
+use codex_model_provider_info::built_in_model_providers;
 use codex_model_provider_info::create_oss_provider_with_base_url;
 use codex_otel::SessionTelemetry;
 use codex_protocol::ThreadId;
@@ -24,6 +27,7 @@ fn test_model_client(session_source: SessionSource) -> ModelClient {
         /*auth_manager*/ None,
         ThreadId::new(),
         provider,
+        ResponsesTransportMode::Auto,
         session_source,
         /*model_verbosity*/ None,
         /*enable_request_compression*/ false,
@@ -162,4 +166,27 @@ fn auth_request_telemetry_context_tracks_attached_auth_and_retry_phase() {
     assert!(auth_context.retry_after_unauthorized);
     assert_eq!(auth_context.recovery_mode, Some("managed"));
     assert_eq!(auth_context.recovery_phase, Some("refresh_token"));
+}
+
+#[test]
+fn responses_transport_http_disables_websockets_even_when_provider_supports_them() {
+    let provider = built_in_model_providers(None)
+        .get(OPENAI_PROVIDER_ID)
+        .expect("openai provider should exist")
+        .clone();
+    assert!(provider.supports_websockets);
+
+    let client = ModelClient::new(
+        /*auth_manager*/ None,
+        ThreadId::new(),
+        provider,
+        ResponsesTransportMode::Http,
+        SessionSource::Cli,
+        /*model_verbosity*/ None,
+        /*enable_request_compression*/ false,
+        /*include_timing_metrics*/ false,
+        /*beta_features_header*/ None,
+    );
+
+    assert!(!client.responses_websocket_enabled());
 }
