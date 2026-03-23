@@ -7685,6 +7685,7 @@ async fn try_run_sampling_request(
                                 text,
                             }],
                             phase: None,
+                            memory_citation: None,
                         };
                         if let Some(state) = plan_mode_state.as_mut() {
                             emit_agent_message_in_plan_mode(
@@ -7731,6 +7732,7 @@ async fn try_run_sampling_request(
                             id: item_id.clone(),
                             content: Vec::new(),
                             phase: None,
+                            memory_citation: None,
                         });
                     if let Some(state) = plan_mode_state.as_mut() {
                         state
