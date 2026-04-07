@@ -106,7 +106,7 @@ fn expected_visible_models() -> Vec<Model> {
 
 fn custom_catalog_model() -> ModelInfo {
     let mut catalog: ModelsResponse =
-        serde_json::from_str(include_str!("../../../../core/models.json"))
+        serde_json::from_str(include_str!("../../../../models-manager/models.json"))
             .unwrap_or_else(|err| panic!("valid models: {err}"));
     let mut model = catalog.models.remove(0);
     model.slug = "custom/gpt-5.3-codex".to_string();
