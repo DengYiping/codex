@@ -1723,7 +1723,7 @@ fn config_loads_responses_transport_from_toml() -> std::io::Result<()> {
     let config = Config::load_from_base_config_with_overrides(
         cfg,
         ConfigOverrides::default(),
-        codex_home.path().to_path_buf(),
+        AbsolutePathBuf::from_absolute_path(codex_home.path()).expect("temp dir should resolve"),
     )?;
 
     assert_eq!(config.responses_transport, ResponsesTransportMode::Http);

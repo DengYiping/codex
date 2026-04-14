@@ -300,6 +300,13 @@ impl AgentControl {
             notification_source.as_ref(),
         )
         .await;
+        if matches!(
+            notification_source,
+            Some(SessionSource::SubAgent(SubAgentSource::ThreadSpawn { .. }))
+        ) {
+            new_thread.thread.ensure_rollout_materialized().await;
+            new_thread.thread.flush_rollout().await?;
+        }
 
         self.send_input(new_thread.thread_id, initial_operation)
             .await?;

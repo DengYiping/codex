@@ -20,7 +20,7 @@ pub async fn supported_models(
 ) -> Vec<Model> {
     let mut models: Vec<Model> = if config.model_catalog.is_some() {
         ModelsManager::new(
-            config.codex_home.clone(),
+            config.codex_home.to_path_buf(),
             auth_manager,
             None,
             CollaborationModesConfig::default(),
