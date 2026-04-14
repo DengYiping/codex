@@ -53,6 +53,7 @@ fn model_from_cached_preset(preset: &ModelPreset) -> Model {
         // cache report `supports_personality = false`.
         // todo(sayan): fix, maybe make roundtrip use ModelInfo only
         supports_personality: false,
+        additional_speed_tiers: preset.additional_speed_tiers.clone(),
         is_default: preset.is_default,
     }
 }
@@ -83,6 +84,7 @@ fn model_from_runtime_preset(preset: &ModelPreset) -> Model {
         default_reasoning_effort: preset.default_reasoning_effort,
         input_modalities: preset.input_modalities.clone(),
         supports_personality: preset.supports_personality,
+        additional_speed_tiers: preset.additional_speed_tiers.clone(),
         is_default: preset.is_default,
     }
 }
